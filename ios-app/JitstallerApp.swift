@@ -55,6 +55,8 @@ struct JitstallerApp: App {
             .animation(.smooth(duration: 0.5), value: hasCompletedAccountSetup)
             // Every switch in the app clicks on and off.
             .toggleStyle(SoundingToggleStyle())
+            // Switches, links, alert buttons and menus: warm green, not system blue.
+            .tint(Theme.accent)
             // Files opened in the app (share sheet, "Open with", other apps), as
             // an alternative to the document picker, and `jitstaller://`
             // links, which ask before doing anything.

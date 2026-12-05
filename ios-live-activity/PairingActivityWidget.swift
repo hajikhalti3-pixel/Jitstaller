@@ -70,16 +70,16 @@ struct PairingActivityWidget: Widget {
 /// binary and takes none of the app's views.
 enum Brand {
     /// The light blue the app draws on the dark.
-    static let accent = Color(red: 96 / 255, green: 167 / 255, blue: 253 / 255)
+    static let accent = Color(red: 156 / 255, green: 212 / 255, blue: 112 / 255)
     /// The filled blue, behind a white symbol.
-    static let blue = Color(red: 38 / 255, green: 105 / 255, blue: 237 / 255)
+    static let blue = Color(red: 48 / 255, green: 128 / 255, blue: 58 / 255)
     static let positive = Color(red: 76 / 255, green: 195 / 255, blue: 138 / 255)
     static let warning = Color(red: 229 / 255, green: 161 / 255, blue: 64 / 255)
     static let negative = Color(red: 229 / 255, green: 72 / 255, blue: 77 / 255)
 
     /// The app's page, behind a Lock Screen card: a navy so deep it reads
     /// as night.
-    static let backdrop = Color(red: 5 / 255, green: 11 / 255, blue: 24 / 255)
+    static let backdrop = Color(red: 10 / 255, green: 18 / 255, blue: 11 / 255)
 }
 
 private typealias Stage = PairingActivityAttributes.ContentState.Stage
