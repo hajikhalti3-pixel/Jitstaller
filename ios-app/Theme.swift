@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The app's shared visual language: a ramp of night blues, three blues
+/// The app's shared visual language: a ramp of deep warm greens, three greens
 /// with a job each, and the cards, buttons and headers every screen is
 /// composed from.
 ///
@@ -14,33 +14,33 @@ enum Theme {
 
     /// The page behind everything: a navy so deep it reads as black until a
     /// card sits on it.
-    static let page = Color(red: 5 / 255, green: 11 / 255, blue: 24 / 255)
+    static let page = Color(red: 10 / 255, green: 18 / 255, blue: 11 / 255)
     /// A card on the page.
-    static let card = Color(red: 13 / 255, green: 21 / 255, blue: 36 / 255)
+    static let card = Color(red: 18 / 255, green: 28 / 255, blue: 18 / 255)
     /// One step above a card: popups, which float over the dimmed app.
-    static let raised = Color(red: 20 / 255, green: 30 / 255, blue: 49 / 255)
+    static let raised = Color(red: 26 / 255, green: 39 / 255, blue: 26 / 255)
     /// The pale blue that controls and edges are drawn in, faintly, so they
     /// stay in the ramp's hue instead of greying it.
-    static let ice = Color(red: 185 / 255, green: 211 / 255, blue: 249 / 255)
+    static let ice = Color(red: 200 / 255, green: 226 / 255, blue: 170 / 255)
     /// A control's fill, a step up from whatever it sits on.
     static let control = ice.opacity(0.07)
     /// The edge of a card or control.
     static let hairline = ice.opacity(0.1)
     /// Captions, meta and quiet icons: a slate blue, at least 4.5:1 on a
     /// popup and more on a card.
-    static let muted = Color(red: 127 / 255, green: 141 / 255, blue: 165 / 255)
+    static let muted = Color(red: 142 / 255, green: 158 / 255, blue: 134 / 255)
 
     // MARK: Colour
 
     /// The deep blue of the logo art's patterns, and of the wash at the top
     /// of every page.
-    static let navy = Color(red: 9 / 255, green: 50 / 255, blue: 143 / 255)
+    static let navy = Color(red: 52 / 255, green: 104 / 255, blue: 46 / 255)
     /// The filled blue: the main button and a ticked box. White on it reads
     /// at 4.8:1.
-    static let blue = Color(red: 38 / 255, green: 105 / 255, blue: 237 / 255)
+    static let blue = Color(red: 48 / 255, green: 128 / 255, blue: 58 / 255)
     /// The light blue drawn on the dark: progress, the selection, links and
     /// a card's label icon. At least 6:1 on every surface above.
-    static let accent = Color(red: 96 / 255, green: 167 / 255, blue: 253 / 255)
+    static let accent = Color(red: 156 / 255, green: 212 / 255, blue: 112 / 255)
     /// Done, connected, granted.
     static let positive = Color(red: 76 / 255, green: 195 / 255, blue: 138 / 255)
     /// Something needs the user, or will soon.
