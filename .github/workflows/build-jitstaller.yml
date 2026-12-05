@@ -1,19 +1,112 @@
-name: unzip
-on: workflow_dispatch
+name: build-jitstaller
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, e.g. 1.0.0 (released as v1.0.0)"
+        required: true
+        default: "1.0.0"
+        type: string
+      publish:
+        description: "Publish a GitHub release with Jitstaller.ipa"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: build-jitstaller
+  cancel-in-progress: false
+
 permissions:
-  contents: write
+  contents: read
+
+env:
+  XCODE_VERSION: "27.1"
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+
 jobs:
-  unzip:
-    runs-on: ubuntu-latest
+  build:
+    name: Build the unsigned IPA
+    runs-on: xcode-27
+    timeout-minutes: 90
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - run: |
-          set -e
-          unzip -q Jitstaller.zip -x 'Jitstaller/.github/*'
-          cp -a Jitstaller/. .
-          rm -rf Jitstaller Jitstaller.zip
-          git config user.name github-actions
-          git config user.email github-actions@users.noreply.github.com
-          git add -A
-          git commit -m "Add Jitstaller source"
-          git push
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check the version
+        id: meta
+        shell: bash
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          version="$(printf '%s' "$VERSION_INPUT" | tr -d '[:space:]')"
+          version="${version#[vV]}"
+          if [[ ! "$version" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error::Version must look like 1.0.0 (got: $VERSION_INPUT)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Select Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          app=""
+          for candidate in "/Applications/Xcode_${XCODE_VERSION}.app" /Applications/Xcode_"${XCODE_VERSION}"_*.app; do
+            if [[ -d "$candidate" ]]; then app="$candidate"; break; fi
+          done
+          if [[ -z "$app" ]]; then
+            app="$(xcode-select -p)"
+            app="${app%/Contents/Developer}"
+            echo "::warning::Xcode $XCODE_VERSION isn't on this runner; building with $app"
+          fi
+          echo "DEVELOPER_DIR=$app/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$app/Contents/Developer" xcodebuild -version
+
+      - name: Install build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v xcodegen >/dev/null || brew install xcodegen
+          rustup target add aarch64-apple-ios
+          rustc --version
+
+      - name: Restore the Rust library
+        id: ffi-cache
+        uses: actions/cache@v4
+        with:
+          path: JitstallerFFI.xcframework
+          key: ffi-ios-${{ env.XCODE_VERSION }}-${{ hashFiles('rust-core/**', 'build-rust.sh') }}
+
+      - name: Restore the Rust build folder
+        if: steps.ffi-cache.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            rust-core/target
+          key: cargo-ios-${{ hashFiles('rust-core/Cargo.lock') }}
+          restore-keys: cargo-ios-
+
+      - name: Build the IPA
+        shell: bash
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          OUTPUT: ${{ runner.temp }}/ipa/Jitstaller.ipa
+          DERIVED_DATA: ${{ runner.temp }}/DerivedData
+        run: bash scripts/build-ipa.sh
+
+      - name: Keep the IPA on the run page
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jitstaller-${{ steps.meta.outputs.tag }}-unsigned
+          path: ${{ runner.temp }}/ipa/Jitstaller.ipa
+          if-no-files-found: error
