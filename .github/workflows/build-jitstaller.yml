@@ -1,0 +1,19 @@
+name: unzip
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          unzip -q Jitstaller.zip -x 'Jitstaller/.github/*'
+          cp -a Jitstaller/. .
+          rm -rf Jitstaller Jitstaller.zip
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -m "Add Jitstaller source"
+          git push
